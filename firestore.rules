@@ -1,0 +1,86 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidPhoneHash(hash) {
+      return isValidId(hash) && hash.size() == 64 && hash.matches('^[a-f0-9]{64}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email == 'fashinaayomide2005@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidWaitlistRegistration(data, registrationId) {
+      return data.keys().hasAll([
+          'fullName',
+          'schoolName',
+          'whatsappNumber',
+          'userType',
+          'suggestedFeatures',
+          'phoneHash',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'fullName',
+          'schoolName',
+          'whatsappNumber',
+          'userType',
+          'suggestedFeatures',
+          'phoneHash',
+          'createdAt'
+        ])
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100
+        && data.schoolName is string && data.schoolName.size() >= 2 && data.schoolName.size() <= 150
+        && data.whatsappNumber is string && data.whatsappNumber.size() >= 8 && data.whatsappNumber.size() <= 20
+        && data.whatsappNumber.matches('^\\+[1-9][0-9]{7,14}$')
+        && data.userType is string && data.userType in ['Buyer', 'Seller/Vendor', 'Both Buyer and Seller', 'Logistics']
+        && data.suggestedFeatures is string && data.suggestedFeatures.size() <= 2000
+        && data.phoneHash is string && data.phoneHash == registrationId
+        && data.createdAt == request.time;
+    }
+
+    function isValidWaitlistPhoneLock(data) {
+      return data.keys().hasAll(['createdAt'])
+        && data.keys().hasOnly(['createdAt'])
+        && data.createdAt == request.time;
+    }
+
+    match /waitlist_registrations/{registrationId} {
+      allow get: if isValidPhoneHash(registrationId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidPhoneHash(registrationId)
+        && isValidWaitlistRegistration(incoming(), registrationId)
+        && existsAfter(/databases/$(database)/documents/waitlist_phones/$(registrationId));
+      allow update: if false;
+      allow delete: if isValidPhoneHash(registrationId) && isAdmin();
+    }
+
+    match /waitlist_phones/{phoneHash} {
+      allow get: if isValidPhoneHash(phoneHash);
+      allow list: if false;
+      allow create: if isValidPhoneHash(phoneHash)
+        && isValidWaitlistPhoneLock(incoming())
+        && existsAfter(/databases/$(database)/documents/waitlist_registrations/$(phoneHash));
+      allow update: if false;
+      allow delete: if isValidPhoneHash(phoneHash) && isAdmin();
+    }
+  }
+}

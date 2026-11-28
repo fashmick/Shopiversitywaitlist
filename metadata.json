@@ -1,0 +1,8 @@
+{
+  "name": "Shopiversity — Early Access Waitlist",
+  "description": "The marketplace at your fingertips. Join the Shopiversity waitlist today and be among the first to experience a smarter and more convenient student marketplace.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "entities": {
+    "WaitlistRegistration": {
+      "title": "WaitlistRegistration",
+      "description": "A student or campus vendor early-access registration for Shopiversity.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "description": "Full name of the registrant",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "schoolName": {
+          "type": "string",
+          "description": "University, polytechnic, or college name",
+          "minLength": 2,
+          "maxLength": 150
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "description": "Normalized WhatsApp phone number in E.164 format (defaulting to Nigeria +234)",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^\\+[1-9][0-9]{7,14}$"
+        },
+        "userType": {
+          "type": "string",
+          "description": "Intended role on Shopiversity",
+          "enum": [
+            "Buyer",
+            "Seller/Vendor",
+            "Both Buyer and Seller",
+            "Logistics"
+          ]
+        },
+        "suggestedFeatures": {
+          "type": "string",
+          "description": "Optional feature requests or suggestions from the registrant",
+          "minLength": 0,
+          "maxLength": 2000
+        },
+        "phoneHash": {
+          "type": "string",
+          "description": "SHA-256 hex digest of normalized WhatsApp number used as document ID",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of registration"
+        }
+      },
+      "required": [
+        "fullName",
+        "schoolName",
+        "whatsappNumber",
+        "userType",
+        "suggestedFeatures",
+        "phoneHash",
+        "createdAt"
+      ]
+    },
+    "WaitlistPhoneLock": {
+      "title": "WaitlistPhoneLock",
+      "description": "Non-PII uniqueness lock keyed by SHA-256 hash of normalized WhatsApp number.",
+      "type": "object",
+      "properties": {
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the WhatsApp number was registered"
+        }
+      },
+      "required": [
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/waitlist_registrations/{registrationId}": {
+      "schema": {
+        "$ref": "#/entities/WaitlistRegistration"
+      },
+      "description": "Stores Shopiversity early-access waitlist submissions. Read/list/delete restricted exclusively to fashinaayomide2005@gmail.com; immutable once created."
+    },
+    "/waitlist_phones/{phoneHash}": {
+      "schema": {
+        "$ref": "#/entities/WaitlistPhoneLock"
+      },
+      "description": "Stores SHA-256 hashes of registered WhatsApp numbers without PII to enforce duplicate prevention."
+    }
+  }
+}
