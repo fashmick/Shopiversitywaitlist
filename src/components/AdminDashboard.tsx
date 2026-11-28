@@ -131,8 +131,26 @@ export function AdminDashboard({ onBackToWaitlist }: AdminDashboardProps) {
         await signOut(auth).catch(() => undefined);
       }
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Sign-in was cancelled or failed.';
-      setAuthError(msg);
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code)
+          : '';
+      if (code === 'auth/unauthorized-domain') {
+        const currentHost =
+          typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+        setAuthError(
+          `This domain (${currentHost}) is not yet in your Firebase Authorized Domains list. Add "${currentHost}" under Firebase Console → Authentication → Settings → Authorized domains, then try signing in again.`
+        );
+      } else if (code === 'auth/popup-blocked') {
+        setAuthError(
+          'Your browser blocked the Google sign-in popup. Please allow popups for this site and try again.'
+        );
+      } else if (code === 'auth/popup-closed-by-user') {
+        setAuthError('Google sign-in popup was closed before completing sign-in.');
+      } else {
+        const msg = err instanceof Error ? err.message : 'Sign-in was cancelled or failed.';
+        setAuthError(msg);
+      }
     }
   };
 
