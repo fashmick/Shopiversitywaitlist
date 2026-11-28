@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Check,
   ExternalLink,
+  Globe,
   Loader2,
   Menu,
   MessageCircle,
@@ -18,6 +19,7 @@ import {
   ShopiversityLogo,
   SOCIAL_LINKS,
   SocialIcon,
+  WEBSITE_PREVIEW_URL,
   WHATSAPP_CHANNEL_URL,
 } from './ShopiversityLogo';
 import {
@@ -310,6 +312,25 @@ export function WaitlistPage({ onNavigateAdmin }: WaitlistPageProps) {
                   today and be among the first to experience a smarter and more convenient student
                   marketplace.
                 </p>
+
+                <div className="pt-1 flex items-start gap-2.5 text-sm text-slate-600 max-w-xl">
+                  <Globe className="w-4 h-4 text-[#FF6B00] shrink-0 mt-0.5" />
+                  <p>
+                    Want an early peek? Visit our developing website at{' '}
+                    <a
+                      href={WEBSITE_PREVIEW_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-slate-900 underline decoration-[#FF6B00]/60 underline-offset-4 hover:text-[#FF6B00] transition-colors inline-flex items-center gap-1"
+                    >
+                      <span>shopiversity.shop</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>{' '}
+                    <span className="text-slate-500">
+                      (still under active development, not yet finished).
+                    </span>
+                  </p>
+                </div>
               </div>
 
               {/* Editorial Hero Photo */}
@@ -408,6 +429,17 @@ export function WaitlistPage({ onNavigateAdmin }: WaitlistPageProps) {
                           <MessageCircle className="w-4 h-4" />
                           <span>Join Shopiversity WhatsApp Channel</span>
                           <ExternalLink className="w-4 h-4" />
+                        </a>
+
+                        <a
+                          href={WEBSITE_PREVIEW_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-5 py-3 text-sm font-medium text-slate-800 hover:border-[#FF6B00] hover:text-[#FF6B00] transition-colors"
+                        >
+                          <Globe className="w-4 h-4 text-[#FF6B00]" />
+                          <span>Preview developing site: shopiversity.shop</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
                         </a>
 
                         <button
@@ -828,7 +860,16 @@ export function WaitlistPage({ onNavigateAdmin }: WaitlistPageProps) {
 
           <div className="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-slate-500">
             <p>© {new Date().getFullYear()} Shopiversity. All rights reserved.</p>
-            <div className="flex items-center gap-6">
+            <div className="flex flex-wrap items-center gap-6">
+              <a
+                href={WEBSITE_PREVIEW_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-slate-900 transition-colors inline-flex items-center gap-1"
+              >
+                <span>shopiversity.shop (In Development)</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
               <a href="#waitlist-section" className="hover:text-slate-900 transition-colors">
                 Early Access Form
               </a>

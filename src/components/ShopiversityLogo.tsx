@@ -3,6 +3,8 @@ import React from 'react';
 export const WHATSAPP_CHANNEL_URL =
   'https://whatsapp.com/channel/0029VbDyGoEK5cDGdYpdwn1A';
 
+export const WEBSITE_PREVIEW_URL = 'https://shopiversity.shop';
+
 export const SOCIAL_LINKS = [
   {
     name: 'X (Twitter)',
